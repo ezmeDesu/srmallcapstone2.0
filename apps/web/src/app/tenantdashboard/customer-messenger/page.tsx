@@ -1,0 +1,220 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { Search, Filter, MoreVertical, Send, ShieldAlert, CheckCircle, Ban, MessageSquare, Loader2 } from 'lucide-react';
+import { useAuth } from '@/app/providers';
+
+export default function CustomerMessenger() {
+  const { user, isAuthenticated } = useAuth();
+  const [conversations, setConversations] = useState<any[]>([]);
+  const [activeChat, setActiveChat] = useState<any>(null);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [inputText, setInputText] = useState('');
+  const [filter, setFilter] = useState('All');
+  
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  // Poll for tenant conversations
+  useEffect(() => {
+    if (!user?.id) return;
+    
+    const fetchConversations = async () => {
+      const { getTenantConversations } = await import('@/app/actions/chat-queries');
+      const data = await getTenantConversations(user.id);
+      setConversations(data);
+      if (data.length > 0 && !activeChat) {
+        setActiveChat(data[0]);
+      }
+    };
+
+    fetchConversations();
+    const interval = setInterval(fetchConversations, 5000);
+    return () => clearInterval(interval);
+  }, [user?.id, activeChat]);
+
+  // Poll for active chat messages
+  useEffect(() => {
+    if (!activeChat) return;
+
+    const fetchMessages = async () => {
+      const { getMessagesByConversation } = await import('@/app/actions/chat-queries');
+      const history = await getMessagesByConversation(activeChat.id);
+      setMessages(history);
+    };
+
+    fetchMessages();
+    const interval = setInterval(fetchMessages, 3000);
+    return () => clearInterval(interval);
+  }, [activeChat]);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputText.trim() || !activeChat) return;
+
+    const textToSend = inputText;
+    setInputText('');
+
+    // Optimistic Update
+    setMessages(prev => [
+      ...prev,
+      { id: Date.now().toString(), content: textToSend, senderId: activeChat.targetId, createdAt: new Date() }
+    ]);
+
+    const { replyToConversation } = await import('@/app/actions/chat-queries');
+    await replyToConversation(activeChat.id, true, textToSend);
+  };
+
+  const filteredChats = conversations.filter(c => filter === 'All'); // Add filter logic if needed in future
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-5rem)] p-8 lg:p-10 animate-fade-in-up">
+      <div className="mb-6 flex items-end justify-between shrink-0">
+        <div>
+          <h1 className="text-3xl font-black text-charcoal dark:text-white tracking-tight">Customer Messenger</h1>
+          <p className="text-sm text-slate-500 font-medium mt-1">Direct communication with your customers and Mall Admin.</p>
+          <div className="mt-2 text-[10px] font-bold text-primary uppercase bg-primary/5 px-2 py-1 rounded inline-block">
+            Debug ID: {user?.id || 'NO USER'} | Email: {user?.email}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 bg-white dark:bg-zinc-900 rounded-[2rem] shadow-sm border border-slate-100 dark:border-white/5 flex overflow-hidden">
+        
+        {/* Left Column (Inbox) */}
+        <div className="w-80 border-r border-slate-100 dark:border-white/5 flex flex-col bg-slate-50/50 dark:bg-zinc-900">
+          <div className="p-5 border-b border-slate-100 dark:border-white/5 space-y-4">
+            <div className="relative">
+              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input type="text" placeholder="Search chats..." className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-zinc-800 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-medium focus:border-primary outline-none" />
+            </div>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto">
+            {conversations.length === 0 && (
+              <div className="p-8 text-center text-slate-500 text-xs font-bold uppercase tracking-widest">
+                No active conversations
+              </div>
+            )}
+            {conversations.map(chat => {
+              const lastMsg = chat.messages?.[0]?.content || 'Started a conversation';
+              const isSelected = activeChat?.id === chat.id;
+              
+              return (
+                <div 
+                  key={chat.id}
+                  onClick={() => setActiveChat(chat)}
+                  className={`p-5 border-b border-slate-100 dark:border-white/5 cursor-pointer transition-colors ${
+                    isSelected ? 'bg-primary/5 dark:bg-primary/10 border-l-4 border-l-primary' : 'hover:bg-white dark:hover:bg-zinc-800/50 border-l-4 border-l-transparent'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-1">
+                    <h4 className={`text-sm font-bold flex items-center gap-1 text-charcoal dark:text-white`}>
+                      {chat.user.name || chat.user.email}
+                    </h4>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase">
+                      {new Date(chat.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 dark:bg-zinc-800`}>
+                      Public Inquiry
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-medium truncate">{lastMsg}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Center Column (Chat Window) */}
+        <div className="flex-1 flex flex-col bg-white dark:bg-zinc-950">
+          {!activeChat ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 space-y-4">
+               <MessageSquare size={48} className="opacity-20" />
+               <p className="font-bold text-sm tracking-widest uppercase">Select a chat to begin</p>
+            </div>
+          ) : (
+            <>
+              <div className="h-16 border-b border-slate-100 dark:border-white/5 flex items-center justify-between px-6 shadow-sm z-10 shrink-0">
+                <div className="flex items-center gap-3">
+                  <h3 className="font-bold text-charcoal dark:text-white flex items-center gap-2">
+                    {activeChat.user.name || activeChat.user.email || 'Mystery Shopper'}
+                  </h3>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button className="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-primary hover:bg-primary hover:text-white rounded-lg text-xs font-bold transition-all border border-red-100 dark:bg-red-900/10 dark:hover:bg-primary shadow-sm">
+                    <Ban size={14} /> Report User
+                  </button>
+                </div>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto p-8 space-y-6 bg-slate-50/30 dark:bg-black/20">
+                {messages.map((msg: any) => {
+                  const isTenant = msg.senderId === activeChat.targetId;
+                  return (
+                    <div key={msg.id} className={`flex flex-col ${isTenant ? 'items-end' : 'items-start'} animate-fade-in`}>
+                      <div className={`max-w-[70%] border rounded-2xl px-5 py-3 shadow-sm ${
+                        isTenant
+                          ? 'bg-primary text-white border-primary rounded-tr-sm'
+                          : 'bg-white dark:bg-zinc-800 border-slate-200 dark:border-white/10 rounded-tl-sm text-slate-600 dark:text-slate-300'
+                      }`}>
+                        <p className="text-sm font-medium">{msg.content}</p>
+                      </div>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase mt-2">{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    </div>
+                  );
+                })}
+                <div ref={messagesEndRef} />
+              </div>
+
+              <div className="p-5 border-t border-slate-100 dark:border-white/5 bg-white dark:bg-zinc-900 shrink-0">
+                <form onSubmit={handleSend} className="relative flex items-center bg-slate-50 dark:bg-zinc-800 rounded-xl border border-slate-200 dark:border-white/10 p-1.5 pr-2 focus-within:border-primary transition-colors hover:border-slate-300">
+                  <input 
+                    type="text" 
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    placeholder="Reply to Customer..." 
+                    className="flex-1 px-3 py-2 bg-transparent outline-none text-sm font-medium dark:text-white" 
+                  />
+                  <button type="submit" disabled={!inputText.trim()} className="p-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50"><Send size={16} /></button>
+                </form>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Right Column (Context Panel) */}
+        {activeChat && (
+          <div className="hidden xl:block w-72 border-l border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-zinc-900 overflow-y-auto">
+            <div className="p-6">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6 flex items-center gap-2"><MoreVertical size={14}/> Interaction Context</h3>
+              
+              <div className="space-y-6">
+                {/* Profile Card */}
+                <div className="bg-white dark:bg-zinc-800 p-5 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm flex flex-col items-center text-center">
+                   <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-500 font-bold text-2xl flex items-center justify-center mb-3">
+                     {activeChat.user.name?.charAt(0) || activeChat.user.email?.charAt(0) || '?'}
+                   </div>
+                   <h4 className="font-bold text-charcoal dark:text-white">{activeChat.user.name || activeChat.user.email}</h4>
+                   <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">Chat Participant</p>
+                </div>
+
+                <div className="bg-white dark:bg-zinc-800 p-5 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm">
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Notice</h4>
+                  <p className="text-xs font-medium text-slate-500 mb-4">Please respond to inquiries promptly. Quick replies boost the shop reliability score on the public page.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}

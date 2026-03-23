@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  password  String
+  role      String   @default("USER") // USER, ADMIN, TENANT
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sentMessages     Message[]      @relation("SentMessages")
+  userConversations Conversation[] @relation("UserConversations")
+  targetConversations Conversation[] @relation("TargetConversations")
+  promos             TenantPromo[]   @relation("TenantPromos")
+  mallAds            MallAd[]        @relation("AdminAds")
+  
+  notifications         Notification[]
+  notificationPreference NotificationPreference?
+  reviews               Review[]
+  
+  tenant           Tenant?
+}
+
+model Tenant {
+  id           String   @id @default(uuid())
+  shopName     String
+  unitId       String   
+  isOpen       Boolean  @default(true)
+  description  String?
+  logoUrl      String?
+  galleryUrls  String // JSON string array for SQLite compatibility
+  
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AreaSlot {
+  id           String     @id @default(uuid())
+  unit_id      String     @unique // e.g., 'L1-101'
+  status       String   @default("AVAILABLE") // AVAILABLE, OCCUPIED, MAINTENANCE
+  sqm_size     Float
+  base_rent    Float
+  space_images String   // JSON string array for SQLite compatibility
+  
+  tenant_id    String?    // Link to tenant if occupied
+  
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  conversations Conversation[]
+}
+
+model MallAd {
+  id              String   @id @default(uuid())
+  title           String
+  description     String?
+  imageUrl        String
+  linkUrl         String?  @default("/public-view")
+  priority        String   @default("MEDIUM") // HIGH, MEDIUM, LOW
+  startDate       DateTime
+  endDate         DateTime
+  isGlobal        Boolean  @default(true)
+  
+  adminId         String
+  admin           User     @relation("AdminAds", fields: [adminId], references: [id])
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model TenantPromo {
+  id              String   @id @default(uuid())
+  title           String
+  description     String?
+  promoImage      String
+  category        String   // e.g., 'Food', 'Tech', 'Fashion'
+  status          String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  
+  startDate       DateTime
+  endDate         DateTime
+  
+  tenantId        String
+  tenant          User     @relation("TenantPromos", fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Conversation {
+  id          String   @id @default(uuid())
+  type        String   
+  
+  userId      String
+  user        User     @relation("UserConversations", fields: [userId], references: [id], onDelete: Cascade)
+  
+  targetId    String
+  target      User     @relation("TargetConversations", fields: [targetId], references: [id], onDelete: Cascade)
+
+  spaceSlotId String?
+  areaSlot    AreaSlot? @relation(fields: [spaceSlotId], references: [id])
+  
+  messages    Message[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  content        String
+  
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  senderId       String
+  sender         User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  
+  createdAt      DateTime     @default(now())
+}
+
+model SiteConfig {
+  id              String   @id @default("singleton")
+  heroTitle       String   @default("Experience the Future of Shopping.")
+  heroSubtitle    String   @default("Discover world-class retail, dining, and workspace solutions at SR Mall.")
+  heroBgUrl       String?
+  heroOverlayDark Int      @default(40) 
+  primaryBtnText  String   @default("Explore Now")
+  isMaintenance   Boolean  @default(false)
+  
+  updatedAt       DateTime @updatedAt
+}
+
+model NotificationPreference {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Notification types
+  newBookingInquiry    Boolean @default(true)
+  feedbackSpamDetected Boolean @default(true)
+  expiringContracts    Boolean @default(true)
+  overdueRentPayments  Boolean @default(true)
+  adSubmissionReceived Boolean @default(false)
+  systemHealthReports  Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type      String   // NEW_BOOKING_INQUIRY, FEEDBACK_SPAM_DETECTED, etc.
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  rating    Int      // 1-5 stars
+  comment   String?
+  isApproved Boolean @default(false) // Admin approval required
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
