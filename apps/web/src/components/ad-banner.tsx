@@ -34,15 +34,26 @@ export const AdBanner = () => {
   const fetchActiveAds = async () => {
     try {
       const { getActiveMallAds } = await import('@/app/actions/ads');
+      const { getSiteConfig } = await import('@/app/actions/site-config');
+      
+      const config = await getSiteConfig();
+      const dynamicDefaultAd = {
+        id: 'default',
+        title: config?.defaultAdTitle || 'Luxe Summer Sale',
+        description: config?.defaultAdDesc || 'Experience up to 70% off on all premium luxury brands this weekend only.',
+        imageUrl: config?.defaultAdImage || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=2000',
+        ctaText: config?.defaultAdCta || 'View Directory',
+      };
+
       const data = await getActiveMallAds();
       if (data && data.length > 0) {
         setAds(data);
       } else {
-        setAds([DEFAULT_AD]); // Fallback empty state
+        setAds([dynamicDefaultAd]);
       }
     } catch (error) {
       console.error(error);
-      if (ads.length === 0) setAds([DEFAULT_AD]);
+      if (ads.length === 0) setAds([DEFAULT_AD]); // hard fallback
     }
   };
 

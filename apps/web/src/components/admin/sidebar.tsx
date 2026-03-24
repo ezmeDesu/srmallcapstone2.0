@@ -12,7 +12,7 @@ const navItems = [
   { href: '/admindashboard/reservation-queue', label: 'Reservation Queue', icon: Calendar },
   { href: '/admindashboard/feedback-moderation', label: 'Feedback Moderation', icon: ShieldAlert },
   { href: '/admindashboard/user-management', label: 'User Management & Blacklist', icon: ShieldAlert },
-  { href: '/admindashboard/site-config', label: 'Public-View CMS', icon: Palette },
+  { href: '/admindashboard/site-editor', label: 'Public-View CMS', icon: Palette },
 ];
 
 export const AdminSidebar = () => {

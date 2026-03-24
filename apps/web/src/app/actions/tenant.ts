@@ -33,6 +33,7 @@ export async function updateStorefrontAction(userId: string, profile: Partial<Di
         description: profile.description,
         logoUrl: profile.logo_url,
         galleryUrls: profile.gallery_urls ? JSON.stringify(profile.gallery_urls) : undefined,
+        products: profile.products ? JSON.stringify(profile.products) : undefined,
       },
       create: {
         userId,
@@ -42,6 +43,7 @@ export async function updateStorefrontAction(userId: string, profile: Partial<Di
         description: profile.description || '',
         logoUrl: profile.logo_url,
         galleryUrls: profile.gallery_urls ? JSON.stringify(profile.gallery_urls) : '[]',
+        products: profile.products ? JSON.stringify(profile.products) : '[]',
       },
     });
 
@@ -58,6 +60,7 @@ export async function updateStorefrontAction(userId: string, profile: Partial<Di
         description: tenant.description,
         logo_url: tenant.logoUrl,
         gallery_urls: tenant.galleryUrls ? JSON.parse(tenant.galleryUrls) : [],
+        products: tenant.products ? JSON.parse(tenant.products) : [],
       } as DigitalStorefront
     };
   } catch (error: any) {
@@ -84,6 +87,7 @@ export async function getStorefrontAction(userId: string) {
         description: tenant.description,
         logo_url: tenant.logoUrl,
         gallery_urls: tenant.galleryUrls ? JSON.parse(tenant.galleryUrls) : [],
+        products: tenant.products ? JSON.parse(tenant.products) : [],
       } as DigitalStorefront
     };
   } catch (error: any) {
@@ -109,6 +113,7 @@ export async function getAllStorefrontsAction() {
         description: t.description,
         logo_url: t.logoUrl,
         gallery_urls: t.galleryUrls ? JSON.parse(t.galleryUrls) : [],
+        products: t.products ? JSON.parse(t.products) : [],
       } as DigitalStorefront))
     };
   } catch (error: any) {
@@ -138,6 +143,7 @@ export async function getStorefrontByIdAction(id: string) {
         description: tenant.description,
         logo_url: tenant.logoUrl,
         gallery_urls: tenant.galleryUrls ? JSON.parse(tenant.galleryUrls) : [],
+        products: tenant.products ? JSON.parse(tenant.products) : [],
       } as DigitalStorefront
     };
   } catch (error: any) {

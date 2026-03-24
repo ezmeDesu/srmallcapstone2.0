@@ -44,6 +44,7 @@ model Tenant {
   promos       TenantPromo[]
 
   status       String   @default("ACTIVE") // ACTIVE, INACTIVE
+  products     String   @default("[]") // JSON string array of StoreProduct
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -137,10 +138,16 @@ model SiteConfig {
   id              String   @id @default("singleton")
   heroTitle       String   @default("Experience the Future of Shopping.")
   heroSubtitle    String   @default("Discover world-class retail, dining, and workspace solutions at SR Mall.")
+  heroBadge       String   @default("Professional Mall Management System")
   heroBgUrl       String?
   heroOverlayDark Int      @default(40) 
   primaryBtnText  String   @default("Explore Now")
   isMaintenance   Boolean  @default(false)
+  
+  defaultAdTitle  String   @default("Luxe Summer Sale")
+  defaultAdDesc   String   @default("Experience up to 70% off on all premium luxury brands.")
+  defaultAdImage  String?
+  defaultAdCta    String   @default("View Directory")
   
   updatedAt       DateTime @updatedAt
 }

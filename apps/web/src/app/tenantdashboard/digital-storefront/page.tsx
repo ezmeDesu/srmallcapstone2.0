@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Store, Camera, Save, Phone, MapPin, CheckCircle, UploadCloud, Trash2, Loader2 } from 'lucide-react';
-import { DigitalStorefront } from '@/types/storefront';
+import { DigitalStorefront, StoreProduct } from '@/types/storefront';
 import { updateStorefrontAction, getStorefrontAction } from '@/app/actions/tenant';
 import { useAuth } from '@/app/providers';
 import { ShopCard } from '@/components/shop-card';
@@ -113,6 +113,50 @@ export default function DigitalStorefrontPage() {
 
   const updateField = (field: keyof DigitalStorefront, value: any) => {
     setProfile((prev: Partial<DigitalStorefront>) => ({ ...prev, [field]: value }));
+  };
+
+  const addProduct = () => {
+    const newProduct: StoreProduct = {
+      id: crypto.randomUUID(),
+      name: '',
+      description: '',
+      price: '',
+      image_url: ''
+    };
+    updateField('products', [...(profile.products || []), newProduct]);
+  };
+
+  const updateProduct = (index: number, field: keyof StoreProduct, value: string) => {
+    const updatedProducts = [...(profile.products || [])];
+    updatedProducts[index] = { ...updatedProducts[index], [field]: value };
+    updateField('products', updatedProducts);
+  };
+
+  const removeProduct = (index: number) => {
+    const updatedProducts = [...(profile.products || [])];
+    updatedProducts.splice(index, 1);
+    updateField('products', updatedProducts);
+  };
+
+  const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const convertToBase64 = (f: File): Promise<string> => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(f);
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = error => reject(error);
+      });
+    };
+
+    try {
+      const base64Url = await convertToBase64(file);
+      updateProduct(index, 'image_url', base64Url);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   if (loading || !isAuthenticated) {
@@ -313,6 +357,69 @@ export default function DigitalStorefrontPage() {
                 {Array.from({ length: Math.max(0, 3 - (profile.gallery_urls?.length || 0)) }).map((_, i) => (
                   <div key={`skel-${i}`} className="aspect-square bg-slate-50 dark:bg-zinc-800/10 rounded-3xl border border-dashed border-slate-200 dark:border-white/5"></div>
                 ))}
+              </div>
+          </div>
+
+          {/* Product Catalog Card */}
+          <div className="bg-white dark:bg-zinc-900 border border-slate-100 dark:border-white/5 rounded-[3rem] shadow-sm p-12 mt-10">
+              <div className="flex flex-col sm:flex-row items-center justify-between mb-10 gap-4">
+                <h2 className="font-black text-charcoal dark:text-white flex items-center gap-3 text-xl tracking-tight uppercase">
+                    <Store size={24} className="text-primary" /> Products Catalog
+                </h2>
+                <button 
+                  onClick={addProduct}
+                  className="px-6 py-3 bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2"
+                >
+                  + Add Product
+                </button>
+              </div>
+
+              <div className="space-y-6 flex flex-col">
+                {profile.products?.map((product, index) => (
+                  <div key={product.id} className="p-6 border border-slate-100 dark:border-white/5 rounded-3xl flex flex-col sm:flex-row gap-8 bg-slate-50 dark:bg-zinc-800/20 relative group">
+                    <button onClick={() => removeProduct(index)} className="absolute top-4 right-4 bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-xl opacity-0 group-hover:opacity-100 transition-all shadow-lg active:scale-95 z-10">
+                      <Trash2 size={16} />
+                    </button>
+                    
+                    <div className="shrink-0 space-y-3">
+                       <label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] block text-center">Product Shot</label>
+                       <label className="w-36 h-36 rounded-2xl bg-white dark:bg-zinc-800 border-2 border-dashed border-slate-200 dark:border-zinc-700 flex items-center justify-center cursor-pointer overflow-hidden group/img relative hover:border-primary transition-all shadow-sm">
+                          <input type="file" hidden accept="image/*" onChange={(e) => handleProductImageUpload(e, index)} />
+                          {product.image_url ? (
+                            <img src={getSafeUrl(product.image_url, index + 2)} className="w-full h-full object-cover group-hover/img:opacity-50 transition-opacity" alt="Product" />
+                          ) : (
+                            <Camera size={28} className="text-slate-300 group-hover/img:text-primary transition-colors" />
+                          )}
+                          {product.image_url && <UploadCloud className="absolute text-white opacity-0 group-hover/img:opacity-100 transition-opacity" size={28}/>}
+                       </label>
+                    </div>
+
+                    <div className="flex-1 space-y-5">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div className="group/field">
+                          <label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2 group-focus-within/field:text-primary transition-colors">Product Name</label>
+                          <input type="text" value={product.name} onChange={(e) => updateProduct(index, 'name', e.target.value)} placeholder="e.g. Leather Jacket" className="w-full px-5 py-3.5 bg-white dark:bg-zinc-900 border border-slate-100 dark:border-white/5 rounded-xl focus:border-primary focus:ring-4 focus:ring-primary/5 focus:outline-none text-sm font-bold shadow-sm transition-all" />
+                        </div>
+                        <div className="group/field">
+                          <label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2 group-focus-within/field:text-primary transition-colors">Price tag</label>
+                          <input type="text" value={product.price} onChange={(e) => updateProduct(index, 'price', e.target.value)} placeholder="e.g. $199.99" className="w-full px-5 py-3.5 bg-white dark:bg-zinc-900 border border-slate-100 dark:border-white/5 rounded-xl focus:border-primary focus:ring-4 focus:ring-primary/5 focus:outline-none text-sm font-black text-primary shadow-sm transition-all" />
+                        </div>
+                      </div>
+                      <div className="group/field">
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2 group-focus-within/field:text-primary transition-colors">Description</label>
+                        <textarea value={product.description} onChange={(e) => updateProduct(index, 'description', e.target.value)} rows={2} placeholder="Brief product description..." className="w-full px-5 py-3.5 bg-white dark:bg-zinc-900 border border-slate-100 dark:border-white/5 rounded-xl focus:border-primary focus:ring-4 focus:ring-primary/5 focus:outline-none text-sm font-medium resize-none shadow-sm transition-all text-slate-600 dark:text-slate-300"></textarea>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                {(!profile.products || profile.products.length === 0) && (
+                   <div className="text-center py-16 border-[3px] border-dashed border-slate-100 dark:border-white/5 rounded-[2.5rem] bg-slate-50 dark:bg-zinc-800/20">
+                      <Store size={48} className="mx-auto mb-6 text-slate-300 dark:text-zinc-700" />
+                      <p className="text-sm font-black text-slate-400 uppercase tracking-widest mb-2">No products showcased yet</p>
+                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-relaxed max-w-xs mx-auto">Add your top selling items to showcase them directly on your digital storefront to all mall visitors.</p>
+                   </div>
+                )}
               </div>
           </div>
         </div>

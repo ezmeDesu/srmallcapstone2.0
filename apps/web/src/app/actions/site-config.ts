@@ -10,16 +10,20 @@ export async function getSiteConfig() {
     });
 
     if (!config) {
-      // Create default config if it doesn't exist
       config = await prisma.siteConfig.create({
         data: {
           id: 'singleton',
           heroTitle: "Experience the Future of Shopping.",
           heroSubtitle: "Discover world-class retail, dining, and workspace solutions at SR Mall — your digital concierge for everything mall-related.",
+          heroBadge: "Professional Mall Management System",
           heroBgUrl: "https://images.unsplash.com/photo-1519642918688-7e43b19245d8?auto=format&fit=crop&q=80&w=2000",
           heroOverlayDark: 40,
           primaryBtnText: "Explore Now",
-          isMaintenance: false
+          isMaintenance: false,
+          defaultAdTitle: "Luxe Summer Sale",
+          defaultAdDesc: "Experience up to 70% off on all premium luxury brands this weekend only.",
+          defaultAdImage: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=2000",
+          defaultAdCta: "View Directory",
         }
       });
     }
@@ -34,10 +38,15 @@ export async function getSiteConfig() {
 export async function updateSiteConfig(data: {
   heroTitle?: string;
   heroSubtitle?: string;
+  heroBadge?: string;
   heroBgUrl?: string;
   heroOverlayDark?: number;
   primaryBtnText?: string;
   isMaintenance?: boolean;
+  defaultAdTitle?: string;
+  defaultAdDesc?: string;
+  defaultAdImage?: string;
+  defaultAdCta?: string;
 }) {
   try {
     const config = await prisma.siteConfig.upsert({
@@ -52,7 +61,7 @@ export async function updateSiteConfig(data: {
     });
 
     revalidatePath('/public-view');
-    revalidatePath('/admindashboard/site-config');
+    revalidatePath('/admindashboard/site-editor');
     return { success: true, config };
   } catch (error) {
     console.error('Failed to update site config:', error);

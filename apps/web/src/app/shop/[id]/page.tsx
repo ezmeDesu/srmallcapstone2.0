@@ -274,6 +274,41 @@ export default function ShopProfilePage() {
         </div>
       </div>
 
+      {/* Featured Products Section */}
+      {shop?.products && shop.products.length > 0 && (
+        <div className={clsx('max-w-[1200px]', 'mx-auto', 'px-6', 'lg:px-12', 'pb-24', 'animate-fade-in-up')} style={{ animationDelay: '400ms' }}>
+          <div className={clsx('flex', 'items-center', 'justify-between', 'mb-10')}>
+            <h3 className={clsx('text-3xl', 'font-black', 'text-charcoal', 'dark:text-white', 'uppercase', 'tracking-tighter')}>Featured Products</h3>
+            <div className={clsx('h-px', 'bg-slate-200', 'dark:bg-white/10', 'flex-1', 'ml-8')}></div>
+          </div>
+          
+          <div className={clsx('grid', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3', 'gap-8')}>
+            {shop.products.map((product) => (
+              <div key={product.id} className={clsx('group', 'bg-white', 'dark:bg-zinc-900', 'rounded-[2.5rem]', 'overflow-hidden', 'border', 'border-slate-100', 'dark:border-white/5', 'shadow-sm', 'hover:shadow-2xl', 'transition-all', 'duration-500', 'flex', 'flex-col', 'hover:-translate-y-2')}>
+                <div className={clsx('aspect-[4/3]', 'relative', 'overflow-hidden', 'bg-slate-50', 'dark:bg-zinc-800')}>
+                  {product.image_url ? (
+                     <img src={getSafeUrl(product.image_url, 0)} className={clsx('w-full', 'h-full', 'object-cover', 'transition-transform', 'duration-700', 'group-hover:scale-110')} alt={product.name} />
+                  ) : (
+                     <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-zinc-700">
+                        <Store size={48} />
+                     </div>
+                  )}
+                  {product.price && (
+                    <div className={clsx('absolute', 'bottom-4', 'right-4', 'bg-white/90', 'dark:bg-zinc-900/90', 'backdrop-blur-md', 'px-5', 'py-2.5', 'rounded-full', 'shadow-lg', 'border', 'border-white/20', 'group-hover:scale-105', 'transition-transform')}>
+                      <span className={clsx('text-xs', 'font-black', 'text-emerald-600', 'dark:text-emerald-400', 'tracking-widest')}>{product.price}</span>
+                    </div>
+                  )}
+                </div>
+                <div className={clsx('p-8', 'flex-1', 'flex', 'flex-col', 'border-t', 'border-slate-100', 'dark:border-white/5')}>
+                  <h4 className={clsx('text-lg', 'font-black', 'text-charcoal', 'dark:text-white', 'mb-3', 'uppercase', 'tracking-tight', 'line-clamp-1')}>{product.name || 'Untitled Product'}</h4>
+                  <p className={clsx('text-xs', 'font-medium', 'text-slate-500', 'dark:text-slate-400', 'line-clamp-3', 'flex-1', 'leading-relaxed')}>{product.description || 'No description available for this product.'}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {shop && (
         <ChatBox 
           isOpen={isChatOpen} 

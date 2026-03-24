@@ -151,7 +151,7 @@ export default function PublicDigitalConcierge() {
             <div className="max-w-4xl space-y-10">
               <div className="space-y-4">
                 <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-[0.2em] rounded-full border border-primary/20 animate-fade-in shadow-sm backdrop-blur-md">
-                  Professional Mall Management System
+                  {config?.heroBadge || "Professional Mall Management System"}
                 </span>
                 <h1 className="text-6xl md:text-8xl font-black text-white tracking-tight leading-[1.1] animate-fade-in-up drop-shadow-2xl">
                   {config?.heroTitle || "Experience the Future of Shopping."}
