@@ -32,7 +32,7 @@ export async function updateStorefrontAction(userId: string, profile: Partial<Di
         isOpen: profile.is_open,
         description: profile.description,
         logoUrl: profile.logo_url,
-        galleryUrls: profile.gallery_urls || [],
+        galleryUrls: profile.gallery_urls ? JSON.stringify(profile.gallery_urls) : undefined,
       },
       create: {
         userId,
@@ -41,15 +41,15 @@ export async function updateStorefrontAction(userId: string, profile: Partial<Di
         isOpen: profile.is_open ?? true,
         description: profile.description || '',
         logoUrl: profile.logo_url,
-        galleryUrls: profile.gallery_urls || [],
+        galleryUrls: profile.gallery_urls ? JSON.stringify(profile.gallery_urls) : '[]',
       },
     });
 
     revalidatePath('/tenantdashboard/digital-storefront');
-    revalidatePath('/'); 
-    
-    return { 
-      success: true, 
+    revalidatePath('/');
+
+    return {
+      success: true,
       data: {
         id: tenant.id,
         shop_name: tenant.shopName,
@@ -57,7 +57,7 @@ export async function updateStorefrontAction(userId: string, profile: Partial<Di
         is_open: tenant.isOpen,
         description: tenant.description,
         logo_url: tenant.logoUrl,
-        gallery_urls: tenant.galleryUrls,
+        gallery_urls: tenant.galleryUrls ? JSON.parse(tenant.galleryUrls) : [],
       } as DigitalStorefront
     };
   } catch (error: any) {
@@ -71,11 +71,11 @@ export async function getStorefrontAction(userId: string) {
     const tenant = await prisma.tenant.findUnique({
       where: { userId },
     });
-    
+
     if (!tenant) return { success: false, error: 'No storefront found' };
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       data: {
         id: tenant.id,
         shop_name: tenant.shopName,
@@ -83,7 +83,7 @@ export async function getStorefrontAction(userId: string) {
         is_open: tenant.isOpen,
         description: tenant.description,
         logo_url: tenant.logoUrl,
-        gallery_urls: tenant.galleryUrls,
+        gallery_urls: tenant.galleryUrls ? JSON.parse(tenant.galleryUrls) : [],
       } as DigitalStorefront
     };
   } catch (error: any) {
@@ -95,11 +95,12 @@ export async function getStorefrontAction(userId: string) {
 export async function getAllStorefrontsAction() {
   try {
     const tenants = await prisma.tenant.findMany({
+      where: { status: 'ACTIVE' },
       orderBy: { shopName: 'asc' },
     });
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       data: tenants.map((t: any) => ({
         id: t.id,
         shop_name: t.shopName,
@@ -107,7 +108,7 @@ export async function getAllStorefrontsAction() {
         is_open: t.isOpen,
         description: t.description,
         logo_url: t.logoUrl,
-        gallery_urls: t.galleryUrls || [],
+        gallery_urls: t.galleryUrls ? JSON.parse(t.galleryUrls) : [],
       } as DigitalStorefront))
     };
   } catch (error: any) {
@@ -124,11 +125,11 @@ export async function getStorefrontByIdAction(id: string) {
     const tenant = await prisma.tenant.findUnique({
       where: { id },
     });
-    
+
     if (!tenant) return { success: false, error: 'Shop not found' };
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       data: {
         id: tenant.id,
         shop_name: tenant.shopName,
@@ -136,7 +137,7 @@ export async function getStorefrontByIdAction(id: string) {
         is_open: tenant.isOpen,
         description: tenant.description,
         logo_url: tenant.logoUrl,
-        gallery_urls: tenant.galleryUrls,
+        gallery_urls: tenant.galleryUrls ? JSON.parse(tenant.galleryUrls) : [],
       } as DigitalStorefront
     };
   } catch (error: any) {
@@ -185,7 +186,7 @@ export async function registerTenantAction(data: {
           shopName: data.shopName,
           unitId: data.unitId,
           description: `Premier ${data.category} provider at SR Mall.`,
-          galleryUrls: [],
+          galleryUrls: '[]',
         },
       });
 
@@ -195,8 +196,8 @@ export async function registerTenantAction(data: {
     revalidatePath('/');
     revalidatePath('/admindashboard/tenant-monitoring');
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       data: {
         userId: result.user.id,
         tenantId: result.tenant.id,

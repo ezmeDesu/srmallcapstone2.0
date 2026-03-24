@@ -30,8 +30,8 @@ export const TenantSidebar = () => {
               key={item.href}
               href={item.href}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-bold text-sm ${isActive
-                  ? 'bg-primary/20 text-primary border border-primary/20'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                ? 'bg-primary/20 text-primary border border-primary/20'
+                : 'text-slate-400 hover:bg-white/5 hover:text-white'
                 }`}
             >
               <Icon size={18} className={isActive ? 'text-primary' : 'text-slate-400'} />

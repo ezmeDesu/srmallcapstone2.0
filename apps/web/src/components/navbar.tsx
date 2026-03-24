@@ -18,14 +18,23 @@ export const Navbar = () => {
       <nav className={clsx('fixed', 'top-0', 'left-0', 'right-0', 'z-50', 'glass', 'border-b', 'border-white/5')}>
         <div className={clsx('max-w-7xl', 'mx-auto', 'px-4', 'h-20', 'flex', 'items-center', 'justify-between')}>
           {/* Left: Logo */}
-          <div className={clsx('flex', 'items-center', 'gap-2')}>
-            <div className={clsx('w-10', 'h-10', 'bg-primary', 'rounded-lg', 'flex', 'items-center', 'justify-center')}>
-              <span className={clsx('text-white', 'font-bold', 'text-xl')}>S</span>
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="relative w-11 h-11 bg-white rounded-xl overflow-hidden shadow-lg border-2 border-primary/20 group-hover:border-primary/50 transition-all duration-500">
+              <img 
+                src="/images/srmall-logo/sr_logo2.jpg" 
+                alt="Sophie Red Mall Logo" 
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+              />
             </div>
-            <span className={clsx('text-2xl', 'font-bold', 'tracking-tighter', 'text-white')}>
-              SR-MANAGE
-            </span>
-          </div>
+            <div className="flex flex-col">
+              <span className="text-xl font-black tracking-tighter text-white leading-none">
+                SR MALL
+              </span>
+              <span className="text-[9px] font-bold text-primary tracking-[0.3em] uppercase leading-none mt-1">
+                Management
+              </span>
+            </div>
+          </Link>
 
           {/* Center: Nav links */}
           <div className={clsx('hidden', 'md:flex', 'items-center', 'gap-8')}>

@@ -37,7 +37,7 @@ export async function upsertAreaSlot(data: {
 }) {
   try {
     if (data.id) {
-       await prisma.areaSlot.update({
+      await prisma.areaSlot.update({
         where: { id: data.id },
         data: {
           unit_id: data.unit_id,
@@ -48,7 +48,7 @@ export async function upsertAreaSlot(data: {
         },
       });
     } else {
-       await prisma.areaSlot.create({
+      await prisma.areaSlot.create({
         data: {
           unit_id: data.unit_id,
           status: data.status,

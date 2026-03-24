@@ -8,24 +8,41 @@ import { useRouter } from 'next/navigation';
 interface SpaceDetailModalProps {
   slot: AreaSlot;
   onClose: () => void;
+  onInquire?: (unitId: string) => void;
 }
 
-export default function SpaceDetailModal({ slot, onClose }: SpaceDetailModalProps) {
+export default function SpaceDetailModal({ slot, onClose, onInquire }: SpaceDetailModalProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const router = useRouter();
 
+  // Parse the JSON string from potentially SQLite/Postgres DB into an array safely
+  let images: string[] = [];
+  try {
+    images = typeof slot.space_images === 'string'
+      ? JSON.parse(slot.space_images || '[]')
+      : (slot.space_images || []);
+  } catch (e) {
+    images = []; // Fallback gracefully if parsing fails
+  }
+
   const handleInquiry = () => {
-    // Navigate to messenger with context
-    router.push(`/messenger?recipient=admin&subject=Inquiry_for_${slot.unit_id}&unitId=${slot.id}`);
-    onClose();
+    if (onInquire) {
+      onInquire(slot.unit_id);
+    } else {
+      // Fallback or default behavior
+      router.push(`/messenger?recipient=admin&subject=Inquiry_for_${slot.unit_id}&unitId=${slot.id}`);
+      onClose();
+    }
   };
 
   const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % slot.space_images.length);
+    if (images.length === 0) return;
+    setCurrentImageIndex((prev) => (prev + 1) % images.length);
   };
 
   const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + slot.space_images.length) % slot.space_images.length);
+    if (images.length === 0) return;
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
   return (
@@ -41,15 +58,15 @@ export default function SpaceDetailModal({ slot, onClose }: SpaceDetailModalProp
         <div className="flex flex-col md:flex-row h-full">
           {/* Image Carousel Section */}
           <div className="relative w-full md:w-3/5 h-[300px] md:h-[500px] bg-black">
-            {slot.space_images.length > 0 ? (
+            {images.length > 0 ? (
               <>
                 <img
-                  src={slot.space_images[currentImageIndex]}
+                  src={images[currentImageIndex]}
                   alt={`${slot.unit_id} - View ${currentImageIndex + 1}`}
                   className="w-full h-full object-cover transition-all duration-500"
                 />
                 
-                {slot.space_images.length > 1 && (
+                {images.length > 1 && (
                   <>
                     <button
                       onClick={prevImage}
@@ -65,7 +82,7 @@ export default function SpaceDetailModal({ slot, onClose }: SpaceDetailModalProp
                     </button>
                     
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                      {slot.space_images.map((_item: string, i: number) => (
+                      {images.map((_item: string, i: number) => (
                         <div
                           key={i}
                           className={`w-2 h-2 rounded-full transition-all ${

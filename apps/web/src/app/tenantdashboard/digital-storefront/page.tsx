@@ -86,19 +86,29 @@ export default function DigitalStorefrontPage() {
     setSaving(false);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, field: 'logo_url' | 'gallery_urls') => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: 'logo_url' | 'gallery_urls') => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    Array.from(files).forEach(file => {
-      const url = URL.createObjectURL(file);
-      if (field === 'logo_url') {
-        updateField('logo_url', url);
-      } else {
-        const currentGallery = profile.gallery_urls || [];
-        updateField('gallery_urls', [...currentGallery, url]);
-      }
-    });
+    const convertToBase64 = (file: File): Promise<string> => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = error => reject(error);
+      });
+    };
+
+    const base64Results = await Promise.all(Array.from(files).map(convertToBase64));
+
+    if (field === 'logo_url') {
+      updateField('logo_url', base64Results[0]);
+    } else {
+      setProfile((prev: Partial<DigitalStorefront>) => ({
+        ...prev,
+        gallery_urls: [...(prev.gallery_urls || []), ...base64Results]
+      }));
+    }
   };
 
   const updateField = (field: keyof DigitalStorefront, value: any) => {

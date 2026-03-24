@@ -65,13 +65,13 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
         const newUser = res.data;
         login(newUser.id, newUser.name || newUser.email, newUser.email, 'USER');
         onClose();
-
+        
         // Redirect standard user
         router.push('/public-view');
       } else {
         // ── Real Database Login ──
         const res = await loginAction({ email: data.email, password: data.password });
-
+        
         if (!res.success || !res.data) {
           throw new Error(res.error || 'Invalid email or password.');
         }
@@ -104,10 +104,10 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
         <div className="relative h-32 bg-primary flex items-center justify-center overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
           <div className="relative z-10 flex flex-col items-center">
-            <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg mb-2">
-              <span className="text-primary font-black text-2xl">S</span>
+            <div className="w-14 h-14 bg-white rounded-2xl overflow-hidden shadow-lg mb-2 p-0.5">
+              <img src="/images/srmall-logo/sr_logo2.jpg" alt="Logo" className="w-full h-full object-cover rounded-xl" />
             </div>
-            <h2 className="text-white font-bold tracking-tight uppercase text-[10px] tracking-[0.3em]">{isSignUp ? 'Create an Account' : 'SR-MANAGE Member Login'}</h2>
+            <h2 className="text-white font-bold tracking-tight uppercase text-[10px] tracking-[0.3em]">{isSignUp ? 'Create an Account' : 'SR MALL Member Login'}</h2>
           </div>
           <button onClick={onClose} className="absolute top-6 right-6 p-2 text-white/60 hover:text-white transition-colors"><X size={20} /></button>
         </div>

@@ -55,8 +55,8 @@ export const ShopCard = ({ shop, onClick, onMessage }: ShopCardProps) => {
 
         {/* Status Badge */}
         <div className={`absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider backdrop-blur-md transition-all duration-300 ${is_open
-            ? 'bg-emerald-500/90 text-white shadow-lg shadow-emerald-500/20'
-            : 'bg-zinc-700/90 text-zinc-100'
+          ? 'bg-emerald-500/90 text-white shadow-lg shadow-emerald-500/20'
+          : 'bg-zinc-700/90 text-zinc-100'
           }`}>
           <span className={`w-1.5 h-1.5 rounded-full ${is_open ? 'bg-white animate-pulse' : 'bg-zinc-400'}`}></span>
           {is_open ? 'Open Now' : 'Closed'}
@@ -70,8 +70,8 @@ export const ShopCard = ({ shop, onClick, onMessage }: ShopCardProps) => {
             setIsFavorited(!isFavorited);
           }}
           className={`absolute top-4 right-4 p-2.5 rounded-full transition-all duration-300 ${isFavorited
-              ? 'bg-primary text-white scale-110 shadow-lg shadow-primary/40'
-              : 'bg-white/80 backdrop-blur-sm text-charcoal hover:bg-white hover:scale-105'
+            ? 'bg-primary text-white scale-110 shadow-lg shadow-primary/40'
+            : 'bg-white/80 backdrop-blur-sm text-charcoal hover:bg-white hover:scale-105'
             }`}
         >
           <Heart size={16} fill={isFavorited ? "currentColor" : "none"} />

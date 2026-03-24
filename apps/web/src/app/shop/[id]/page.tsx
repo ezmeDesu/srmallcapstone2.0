@@ -28,10 +28,11 @@ const PLACEHOLDERS = [
   '/images/logo/logoshop.jpg',
 ];
 
-const getSafeUrl = (url: string, index: number) => {
-  if (url.startsWith('blob:')) return url;
-  if (url.startsWith('http')) return url;
-  return PLACEHOLDERS[index % PLACEHOLDERS.length];
+const getSafeUrl = (url: string | null | undefined, index: number) => {
+  if (!url || url.startsWith('blob:') || url.includes('placeholder')) {
+    return PLACEHOLDERS[index % PLACEHOLDERS.length];
+  }
+  return url;
 };
 
 // Helper function to parse gallery_urls from JSON string

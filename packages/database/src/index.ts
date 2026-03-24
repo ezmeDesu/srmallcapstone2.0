@@ -14,7 +14,7 @@ export const prisma =
   new PrismaClient({
     datasources: {
       db: {
-        url: process.env.DATABASE_URL || 'postgresql://railway:railway_password@localhost:5435/srmall'
+        url: process.env.DATABASE_URL || 'postgresql://railway:railway_password@localhost:5435/srmall?connection_limit=5'
       }
     },
     log:

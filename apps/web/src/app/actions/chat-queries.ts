@@ -46,7 +46,6 @@ export async function getConversationHistory(userId: string, recipientType: 'adm
 // Fetch conversations specifically for the logged-in tenant
 export async function getTenantConversations(userId: string) {
   try {
-    console.log('Fetching conversations for Tenant ID:', userId);
     const conversations = await prisma.conversation.findMany({
       where: {
         type: 'TENANT',
@@ -65,6 +64,31 @@ export async function getTenantConversations(userId: string) {
     return conversations;
   } catch (error) {
     console.error('Failed to get tenant conversations:', error);
+    return [];
+  }
+}
+
+// Fetch conversations specifically for the Admin
+export async function getAdminConversations() {
+  try {
+    const conversations = await prisma.conversation.findMany({
+      where: {
+        type: 'ADMIN'
+      },
+      include: {
+        user: true,
+        target: true,
+        areaSlot: true,
+        messages: {
+          orderBy: { createdAt: 'desc' },
+          take: 1
+        }
+      },
+      orderBy: { updatedAt: 'desc' }
+    });
+    return conversations;
+  } catch (error) {
+    console.error('Failed to get admin conversations:', error);
     return [];
   }
 }

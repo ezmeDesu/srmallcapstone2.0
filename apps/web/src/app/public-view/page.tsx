@@ -23,12 +23,15 @@ export default function PublicDigitalConcierge() {
   const [visibleCount, setVisibleCount] = useState(6);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [config, setConfig] = useState<any>(null);
+  const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [shops, setShops] = useState<DigitalStorefront[]>([]);
   const [loadingShops, setLoadingShops] = useState(true);
   const [slots, setSlots] = useState<AreaSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(true);
   const [selectedSlot, setSelectedSlot] = useState<AreaSlot | null>(null);
   const [chatInitialShopName, setChatInitialShopName] = useState<string | undefined>(undefined);
+  const [chatRecipient, setChatRecipient] = useState<'admin' | 'shop'>('shop');
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
 
   useEffect(() => {
     fetchConfig();
@@ -64,10 +67,40 @@ export default function PublicDigitalConcierge() {
     setLoadingSlots(false);
   };
 
-  const filteredShops = shops.filter(shop =>
-    shop.shop_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    shop.unit_id.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredShops = shops.filter(shop => {
+    const matchesSearch = shop.shop_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shop.unit_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      shop.description?.toLowerCase().includes(searchQuery.toLowerCase());
+
+    const matchesCategory = selectedCategory === "All Categories" ||
+      shop.description?.toLowerCase().includes(selectedCategory.toLowerCase());
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const filteredSlots = slots.filter(slot => {
+    // If user types "event", "space", or "slot", show all available slots
+    const isGenericSpaceSearch = ["event", "space", "slot", "available"].some(term =>
+      searchQuery.toLowerCase().includes(term)
+    );
+
+    const matchesSearch = slot.unit_id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      isGenericSpaceSearch;
+
+    return matchesSearch && slot.status === 'AVAILABLE';
+  });
+
+  const handleSearchClick = () => {
+    const isSpaceSearch = ["event", "space", "slot", "available"].some(term =>
+      searchQuery.toLowerCase().includes(term)
+    );
+
+    if (isSpaceSearch && filteredSlots.length > 0) {
+      document.getElementById('availability')?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   const handleLoadMore = () => {
     setIsLoadingMore(true);
@@ -140,7 +173,7 @@ export default function PublicDigitalConcierge() {
                     className="w-full px-5 py-4 bg-transparent text-charcoal dark:text-white focus:outline-none text-sm font-medium placeholder:text-slate-400"
                   />
                   <button
-                    onClick={() => document.getElementById('directory')?.scrollIntoView({ behavior: 'smooth' })}
+                    onClick={handleSearchClick}
                     className="px-10 py-4 bg-primary text-white font-bold rounded-xl hover:bg-primary-hover transition-all active:scale-95 shadow-xl shadow-primary/30"
                   >
                     {config?.primaryBtnText || "Explore Now"}
@@ -169,6 +202,60 @@ export default function PublicDigitalConcierge() {
         </section>
       )}
 
+      {/* Featured Advertisement Video Section */}
+      <section className="py-24 bg-zinc-950 relative overflow-hidden border-y border-white/5">
+        <div className="absolute inset-0 bg-[#BE1E2D]/5"></div>
+        <div className="max-w-7xl mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center gap-16">
+
+          <div className="w-full md:w-1/2 space-y-6">
+            <span className="text-xs uppercase tracking-[0.2em] text-[#BE1E2D] font-black bg-[#BE1E2D]/10 px-4 py-1.5 rounded-full inline-block border border-[#BE1E2D]/20 shadow-sm">
+              Featured Campaign
+            </span>
+            <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight leading-tight drop-shadow-lg">
+              Elevate Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#BE1E2D] to-orange-500">Lifestyle.</span>
+            </h2>
+            <p className="text-slate-400 font-medium text-lg leading-relaxed max-w-lg">
+              Watch our latest visual showcase highlighting the premier shopping and dining experiences waiting for you at SR Mall. Immerse yourself in the extraordinary.
+            </p>
+            <button
+              onClick={() => setIsVideoModalOpen(true)}
+              className="px-8 py-4 bg-[#BE1E2D] text-white font-bold rounded-xl hover:bg-[#9E1B26] transition-all shadow-xl shadow-[#BE1E2D]/30 active:scale-95 group flex items-center gap-3">
+              Watch Full Campaign
+              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+
+          <div className="w-full md:w-1/2 relative group">
+            <div className="absolute -inset-4 bg-gradient-to-r from-[#BE1E2D] to-blue-600 rounded-[3rem] blur-xl opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+            <div className="relative aspect-video bg-black rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl">
+              <video
+                src="/vid/Download.mp4"
+                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
+                autoPlay
+                loop
+                muted
+                playsInline
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex items-end p-8">
+                <div className="flex items-center gap-4">
+                  <div
+                    onClick={() => setIsVideoModalOpen(true)}
+                    className="w-12 h-12 bg-[#BE1E2D] text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white/20 animate-pulse cursor-pointer hover:scale-110 transition-transform"
+                  >
+                    <svg className="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                  </div>
+                  <div>
+                    <h4 className="text-white font-bold tracking-wide">SR Mall Cinematic Experience</h4>
+                    <p className="text-slate-300 text-[10px] uppercase tracking-[0.2em] font-bold">Now Playing</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
       {/* Shop Directory Section */}
       <section id="directory" className="py-24 max-w-7xl mx-auto px-4">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 px-2">
@@ -184,8 +271,14 @@ export default function PublicDigitalConcierge() {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <select className="px-6 py-3 bg-zinc-50 dark:bg-zinc-900 border border-slate-100 dark:border-white/5 rounded-full text-xs font-bold text-charcoal dark:text-white uppercase tracking-wider focus:outline-none group hover:border-primary transition-colors cursor-pointer appearance-none min-w-[180px]">
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="px-6 py-3 bg-zinc-50 dark:bg-zinc-900 border border-slate-100 dark:border-white/5 rounded-full text-xs font-bold text-charcoal dark:text-white uppercase tracking-wider focus:outline-none group hover:border-primary transition-colors cursor-pointer appearance-none min-w-[180px]"
+            >
               <option>All Categories</option>
+              <option>Food</option>
+              <option>Tech</option>
               <option>Fashion</option>
               <option>Dining</option>
               <option>Electronics</option>
@@ -206,6 +299,7 @@ export default function PublicDigitalConcierge() {
                   shop={shop}
                   onMessage={(name) => {
                     setChatInitialShopName(name);
+                    setChatRecipient('shop');
                     setIsChatOpen(true);
                   }}
                 />
@@ -259,6 +353,7 @@ export default function PublicDigitalConcierge() {
               className="px-8 py-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:border-[#BE1E2D] hover:text-[#BE1E2D] transition-all shadow-sm"
               onClick={() => {
                 setChatInitialShopName("Leasing Inquiry");
+                setChatRecipient('admin');
                 setIsChatOpen(true);
               }}
             >
@@ -272,8 +367,8 @@ export default function PublicDigitalConcierge() {
                 <Loader2 size={40} className="animate-spin text-[#BE1E2D] mx-auto" />
                 <p className="mt-4 text-[10px] font-black uppercase tracking-widest text-white/30">Syncing Physical Inventory...</p>
               </div>
-            ) : slots.filter(s => s.status === 'AVAILABLE').length > 0 ? (
-              slots.filter(s => s.status === 'AVAILABLE').map((slot) => (
+            ) : filteredSlots.length > 0 ? (
+              filteredSlots.map((slot) => (
                 <div
                   key={slot.id}
                   onClick={() => setSelectedSlot(slot)}
@@ -326,6 +421,12 @@ export default function PublicDigitalConcierge() {
         <SpaceDetailModal
           slot={selectedSlot}
           onClose={() => setSelectedSlot(null)}
+          onInquire={(unitId) => {
+            setChatInitialShopName(`Leasing Inquiry for Unit ${unitId}`);
+            setChatRecipient('admin');
+            setIsChatOpen(true);
+            setSelectedSlot(null);
+          }}
         />
       )}
 
@@ -354,13 +455,18 @@ export default function PublicDigitalConcierge() {
                 <div>
                   <h4 className="text-lg font-bold text-charcoal dark:text-white mb-2">Physical Address</h4>
                   <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                    123 SR Mall Boulevard, North District, <br />
-                    Quezon City, Philippines 1100
+                    Crossing Villanueva, Misamis Oriental, <br />
+                    9002, Philippines
                   </p>
                 </div>
               </div>
 
-              <div className="group flex items-start gap-6 p-6 rounded-3xl bg-primary text-white transition-all hover:shadow-2xl hover:shadow-primary/30">
+              <a
+                href="https://www.google.com/maps/place/Sophie+Red+Mall/@8.6403138,124.761748,17z/data=!4m6!3m5!1s0x32ffe583faa1a8b5:0x4465b912f19f4403!8m2!3d8.6401918!4d124.7642264!16s%2Fg%2F11r9ngrmtw?entry=ttu&g_ep=EgoyMDI2MDMxOC4xIKXMDSoASAFQAw%3D%3D"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-start gap-6 p-6 rounded-3xl bg-primary text-white transition-all hover:shadow-2xl hover:shadow-primary/30 cursor-pointer"
+              >
                 <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-white backdrop-blur-md">
                   <Navigation size={24} />
                 </div>
@@ -371,25 +477,22 @@ export default function PublicDigitalConcierge() {
                     from your current location.
                   </p>
                 </div>
-              </div>
+              </a>
             </div>
           </div>
 
           <div className="relative order-1 lg:order-2">
-            <div className="aspect-square bg-slate-100 dark:bg-zinc-900 rounded-[3rem] overflow-hidden group shadow-2xl">
-              <Image
-                src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&q=80&w=2000"
-                alt="Mall Location Map Placeholder"
-                fill
-                className="object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+            <div className="aspect-square bg-slate-100 dark:bg-zinc-900 rounded-[3rem] overflow-hidden group shadow-2xl border-8 border-zinc-100 dark:border-zinc-900/50">
+              <iframe
+                src="https://maps.google.com/maps?q=Sophie%20Red%20Mall%20Villanueva&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen={true}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="grayscale group-hover:grayscale-0 transition-all duration-700 contrast-125"
               />
-              <div className="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                <div className="relative">
-                  <div className="absolute -inset-4 bg-primary/30 rounded-full blur animate-ping"></div>
-                  <div className="relative w-8 h-8 bg-primary rounded-full border-4 border-white dark:border-black shadow-2xl shadow-primary/50"></div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -413,7 +516,28 @@ export default function PublicDigitalConcierge() {
         onClose={() => setIsChatOpen(false)}
         isAuthenticated={isAuthenticated}
         initialShopName={chatInitialShopName}
+        initialRecipient={chatRecipient}
       />
+
+      {/* Video Modal */}
+      {isVideoModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in zoom-in duration-300">
+          <button
+            onClick={() => setIsVideoModalOpen(false)}
+            className="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-all"
+          >
+            <X size={24} />
+          </button>
+          <div className="w-full max-w-6xl aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+            <video
+              src="/vid/Download.mp4"
+              className="w-full h-full object-contain"
+              controls
+              autoPlay
+            />
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

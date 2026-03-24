@@ -45,6 +45,9 @@ export async function loginAction(data: { email: string; password: string }) {
     };
   } catch (error: any) {
     console.error('[LOGIN_ERROR]:', error);
+    if (error?.message?.includes("Can't reach database") || error?.code === 'P1001') {
+      return { success: false, error: 'Database connection failed. Please ensure your local database is running.' };
+    }
     return { success: false, error: 'An unexpected error occurred during login.' };
   }
 }
